@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Connection — Wi-Fi</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --card: #111c2e;
+    --card-2: #0e1828;
+    --border: #1e2d45;
+    --text: #e8eef8;
+    --muted: #8fa3bf;
+    --dim: #5c7392;
+    --accent: #3b82f6;
+    --accent-hover: #2f6fd6;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #f87171;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 28px 20px 48px;
+    background: radial-gradient(1100px 500px at 50% -12%, #16304f 0%, var(--bg) 62%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  /* ---------- header ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+
+  .brand-icon {
+    width: 42px; height: 42px;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    background: rgba(59, 130, 246, .14);
+    color: var(--accent);
+  }
+
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 650; }
+  .brand p  { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+
+  .avatar {
+    width: 38px; height: 38px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    font-size: 14px; font-weight: 650;
+    color: #fff;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  }
+
+  /* ---------- generic ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .card-title h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .pulse {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, .6);
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    70%  { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  }
+
+  /* ---------- status hero ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 24px;
+    align-items: center;
+    padding: 26px;
+    margin-bottom: 18px;
+    background:
+      radial-gradient(500px 220px at 0% 0%, rgba(52, 211, 153, .10), transparent 70%),
+      var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .status-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ok);
+    background: rgba(52, 211, 153, .10);
+    border: 1px solid rgba(52, 211, 153, .28);
+    border-radius: 999px;
+  }
+
+  .status-line.off {
+    color: var(--err);
+    background: rgba(248, 113, 113, .10);
+    border-color: rgba(248, 113, 113, .28);
+  }
+
+  .hero h2 { margin: 0 0 6px; font-size: 26px; font-weight: 700; }
+
+  .hero .sub { margin: 0 0 18px; font-size: 14px; color: var(--muted); }
+  .hero .sub strong { color: var(--text); }
+
+  .timer {
+    font-variant-numeric: tabular-nums;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: .5px;
+  }
+
+  .timer-label { font-size: 12px; color: var(--dim); margin-top: 2px; }
+
+  /* ---------- ring ---------- */
+  .ring-wrap { display: grid; place-items: center; position: relative; }
+
+  .ring { transform: rotate(-90deg); }
+
+  .ring .track { stroke: #1b2a41; }
+
+  .ring .bar {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    transition: stroke-dashoffset .6s linear;
+  }
+
+  .ring-center {
+    position: absolute;
+    text-align: center;
+  }
+
+  .ring-center .big {
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ring-center .small { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+  /* ---------- meter ---------- */
+  .meter { margin-top: 4px; }
+
+  .meter-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .meter-head strong { color: var(--text); }
+
+  .meter-track {
+    height: 8px;
+    background: #16233a;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3b82f6, #22d3ee);
+    transition: width .6s ease;
+  }
+
+  /* ---------- grid ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .stat .k { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .4px; }
+  .stat .v { font-size: 15px; font-weight: 600; margin-top: 6px; word-break: break-word; }
+  .stat .v.mono { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+
+  /* ---------- actions ---------- */
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 11px 18px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .05s;
+  }
+
+  button:active { transform: scale(.99); }
+
+  .btn-primary { color: #fff; background: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  .btn-ghost { color: var(--text); background: transparent; border-color: var(--border); }
+  .btn-ghost:hover { border-color: #33507a; background: var(--card-2); }
+
+  .btn-danger { color: var(--err); background: rgba(248, 113, 113, .08); border-color: rgba(248, 113, 113, .3); }
+  .btn-danger:hover { background: rgba(248, 113, 113, .14); }
+
+  /* ---------- help ---------- */
+  .help {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: var(--card-2);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+  }
+
+  .help p { margin: 0; font-size: 13px; color: var(--muted); }
+  .help strong { color: var(--text); display: block; margin-bottom: 2px; font-size: 14px; }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: #16233a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+  .toast .dot.err { background: var(--err); }
+
+  .foot {
+    margin-top: 26px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  .foot a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 720px) {
+    .hero { grid-template-columns: 1fr; }
+    .ring-wrap { order: -1; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .timer { font-size: 26px; }
+  }
+
+  @media (max-width: 460px) {
+    .grid { grid-template-columns: 1fr; }
+    .topbar { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <line x1="12" y1="20" x2="12.01" y2="20"/>
+        </svg>
+      </div>
+      <div>
+        <h1>My Connection</h1>
+        <p id="ssidLabel">Cafe_Guest</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn-ghost" id="logoutBtn" type="button">Log out</button>
+      <div class="avatar" id="avatar" title="Signed in user">R</div>
+    </div>
+  </header>
+
+  <!-- status hero -->
+  <section class="hero" aria-labelledby="connHeading">
+    <div>
+      <span class="status-line" id="statusLine">
+        <span class="pulse"></span> Connected
+      </span>
+      <h2 id="connHeading">You're online</h2>
+      <p class="sub">Signed in as <strong id="emailLabel">guest@example.com</strong></p>
+
+      <div class="timer" id="sessionTimer">00:00:00</div>
+      <div class="timer-label">Session duration</div>
+
+      <div class="meter" style="margin-top:20px">
+        <div class="meter-head">
+          <span>Data used</span>
+          <span><strong id="dataUsed">0 MB</strong> of <strong id="dataCap">1 GB</strong></span>
+        </div>
+        <div class="meter-track"><div class="meter-fill" id="dataFill"></div></div>
+      </div>
+    </div>
+
+    <div class="ring-wrap">
+      <svg class="ring" width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">
+        <circle class="track" cx="75" cy="75" r="62" fill="none" stroke-width="10"/>
+        <circle class="bar" id="ringBar" cx="75" cy="75" r="62" fill="none" stroke-width="10"
+                stroke-dasharray="389.56" stroke-dashoffset="0"/>
+      </svg>
+      <div class="ring-center">
+        <div class="big" id="timeLeft">2h 00m</div>
+        <div class="small">time remaining</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- details -->
+  <div class="grid">
+    <div class="stat">
+      <div class="k">IP address</div>
+      <div class="v mono" id="ip">192.168.43.101</div>
+    </div>
+    <div class="stat">
+      <div class="k">MAC address</div>
+      <div class="v mono" id="mac">A4:2B:8C:11:9F:02</div>
+    </div>
+    <div class="stat">
+      <div class="k">Device</div>
+      <div class="v" id="device">iPhone 14</div>
+    </div>
+    <div class="stat">
+      <div class="k">Signal</div>
+      <div class="v" id="signal">Excellent · −42 dBm</div>
+    </div>
+    <div class="stat">
+      <div class="k">Plan</div>
+      <div class="v" id="plan">Guest · 1 GB / 2 hrs</div>
+    </div>
+    <div class="stat">
+      <div class="k">Connected since</div>
+      <div class="v" id="since">Just now</div>
+    </div>
+  </div>
+
+  <!-- actions -->
+  <section class="card" style="margin-bottom:18px">
+    <div class="card-title">
+      <h2>Connection controls</h2>
+      <span class="pulse" title="Live"></span>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" id="reconnectBtn" type="button">Reconnect</button>
+      <button class="btn-danger" id="disconnectBtn" type="button">Disconnect</button>
+    </div>
+    <p style="margin:14px 0 0;font-size:12px;color:var(--dim)">
+      Disconnecting ends this session. You'll need to sign in again to get back online.
+    </p>
+  </section>
+
+  <!-- help -->
+  <div class="help">
+    <div>
+      <strong>Trouble connecting?</strong>
+      <p>Try moving closer to the router, then tap Reconnect. If it still fails, contact the front desk.</p>
+    </div>
+    <button class="btn-ghost" id="helpBtn" type="button">Get help</button>
+  </div>
+
+  <p class="foot">
+    Signed in with Google · we never see your password ·
+    <a href="dashboard-admin.html">Admin view</a> · <a href="wifi-login.html">Back to login</a>
+  </p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="dot" id="toastDot"></span>
+  <span id="toastText"></span>
+</div>
+
+<script>
+  /* ---------- state ---------- */
+  const $ = (id) => document.getElementById(id);
+  const isHttp = location.protocol.startsWith('http');
+  const token = localStorage.getItem('wifi_token') || '';
+  const API = isHttp && !!token && !token.startsWith('demo-');
+
+  const MINUTES = Number(localStorage.getItem('wifi_minutes')) || 120;
+  const DATA_CAP_MB = Number(localStorage.getItem('wifi_cap_mb')) || 1024;
+
+  let startedAt = Number(localStorage.getItem('wifi_started')) || Date.now() - 42 * 60_000;
+  let totalSec = MINUTES * 60;
+  let usedMB = 0;
+  let pendingMB = 0;
+  let online = true;
+  let planText = localStorage.getItem('wifi_plan') || defaultPlan();
+
+  const user = (localStorage.getItem('wifi_user') || 'guest@example.com').trim();
+  const ssid = localStorage.getItem('wifi_ssid') || 'Cafe_Guest';
+
+  const timerEl    = $('sessionTimer');
+  const timeLeftEl = $('timeLeft');
+  const ringBar    = $('ringBar');
+  const dataFill   = $('dataFill');
+  const dataUsedEl = $('dataUsed');
+  const statusLine = $('statusLine');
+  const heading    = $('connHeading');
+  const ringC      = 389.56; // 2 * PI * 62
+
+  function defaultPlan() {
+    const h = Math.floor(MINUTES / 60), m = MINUTES % 60;
+    const t = h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
+    const d = DATA_CAP_MB >= 1024 ? `${+(DATA_CAP_MB / 1024).toFixed(1)} GB` : `${DATA_CAP_MB} MB`;
+    return `Guest · ${t} / ${d}`;
+  }
+
+  /* ---------- paint identity ---------- */
+  $('emailLabel').textContent = user;
+  $('ssidLabel').textContent  = ssid;
+  $('plan').textContent       = planText;
+  $('dataCap').textContent    = DATA_CAP_MB >= 1024
+    ? `${+(DATA_CAP_MB / 1024).toFixed(1)} GB`
+    : `${DATA_CAP_MB} MB`;
+  $('avatar').textContent     = (user.replace(/^Guest · /, '')[0] || 'G').toUpperCase();
+  $('since').textContent      = new Date(startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  /* ---------- helpers ---------- */
+  function hms(s) {
+    const h = String(Math.floor(s / 3600)).padStart(2, '0');
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const x = String(s % 60).padStart(2, '0');
+    return `${h}:${m}:${x}`;
+  }
+
+  function shortTime(s) {
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    if (h <= 0) return `${m}m`;
+    return `${h}h ${String(m).padStart(2, '0')}m`;
+  }
+
+  function toast(message, isError) {
+    $('toastText').textContent = message;
+    $('toastDot').className = 'dot' + (isError ? ' err' : '');
+    $('toast').classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => $('toast').classList.remove('show'), 2800);
+  }
+
+  function setOnline(value, label) {
+    online = value;
+    statusLine.className = 'status-line' + (online ? '' : ' off');
+    statusLine.innerHTML = '<span class="pulse"' +
+      (online ? '' : ' style="background:var(--err);animation:none"') + '></span> ' +
+      (online ? 'Connected' : (label || 'Disconnected'));
+    heading.textContent = online ? "You're online" : 'You are offline';
+    heading.style.color = online ? '' : 'var(--err)';
+  }
+
+  function paint() {
+    const now = Date.now();
+    const elapsed = Math.max(0, Math.floor((now - startedAt) / 1000));
+
+    timerEl.textContent = hms(elapsed);
+
+    const remaining = Math.max(0, totalSec - elapsed);
+    timeLeftEl.textContent = shortTime(remaining);
+
+    ringBar.style.strokeDashoffset = String(ringC * (1 - remaining / Math.max(1, totalSec)));
+    ringBar.style.stroke = remaining < 300 ? 'var(--err)' : 'var(--accent)';
+
+    dataFill.style.width = Math.min(100, (usedMB / Math.max(1, DATA_CAP_MB)) * 100) + '%';
+    dataUsedEl.textContent = usedMB >= 1024
+      ? `${(usedMB / 1024).toFixed(2)} GB`
+      : `${Math.round(usedMB)} MB`;
+
+    if (online && remaining === 0) {
+      setOnline(false, 'Session expired');
+      toast('Your session has expired. Please sign in again.', true);
+    }
+  }
+
+  /* ---------- live clock ---------- */
+  setInterval(() => {
+    if (online) paint();
+  }, 1000);
+
+  /* ---------- usage tracking ---------- */
+  setInterval(() => {
+    if (!online) return;
+    // Demo simulation. With a router integration, replace this with real byte counters.
+    pendingMB += Math.random() * 0.4 + 0.05;
+    if (!API) {
+      usedMB = Math.min(DATA_CAP_MB, usedMB + pendingMB);
+      pendingMB = 0;
+      paint();
+    }
+  }, 1000);
+
+  async function reportUsage() {
+    if (!API || !online || pendingMB < 0.05) return;
+    const mb = pendingMB;
+    pendingMB = 0;
+    try {
+      const res = await fetch('/api/session/usage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, mb })
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      usedMB = data.usedMB;
+      if (data.active === false) setOnline(false, 'Session ended');
+      paint();
+    } catch { /* keep the pending amount out of the way */ }
+  }
+
+  /* ---------- server polling ---------- */
+  async function pollSession() {
+    if (!API) return;
+    try {
+      const res = await fetch('/api/session?token=' + encodeURIComponent(token));
+      if (res.status === 404) {
+        setOnline(false, 'Session not found');
+        return;
+      }
+      if (!res.ok) return;
+
+      const data = await res.json();
+      const s = data.session;
+
+      startedAt = s.startedAt;
+      usedMB = s.usedMB;
+      if (s.plan) {
+        totalSec = s.plan.minutes * 60;
+        planText = s.plan.label;
+        $('plan').textContent = planText;
+      }
+      $('since').textContent = new Date(startedAt)
+        .toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      if (!s.active) {
+        const reason = s.blocked ? 'Device blocked'
+          : s.disconnectedAt ? 'Disconnected'
+          : 'Session expired';
+        setOnline(false, reason);
+      } else if (!online) {
+        setOnline(true);
+      }
+
+      paint();
+    } catch { /* offline / server restart — keep the last state */ }
+  }
+
+  /* ---------- actions ---------- */
+  $('reconnectBtn').addEventListener('click', async () => {
+    if (API) {
+      await pollSession();
+      if (online) { toast('You are already connected'); return; }
+      window.location.href = 'voucher.html';
+      return;
+    }
+    setOnline(true);
+    toast('Reconnected to ' + ssid + ' ✓');
+  });
+
+  $('disconnectBtn').addEventListener('click', async () => {
+    if (!online) { toast('Already disconnected', true); return; }
+
+    if (API) {
+      try {
+        await fetch('/api/session/disconnect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token })
+        });
+      } catch { /* ignore */ }
+    }
+
+    setOnline(false, 'Disconnected');
+    toast('Disconnected from ' + ssid, true);
+  });
+
+  $('logoutBtn').addEventListener('click', () => {
+    ['wifi_user', 'wifi_ssid', 'wifi_minutes', 'wifi_cap_mb',
+     'wifi_plan', 'wifi_started', 'wifi_token'].forEach(k => localStorage.removeItem(k));
+    window.location.href = 'wifi-login.html';
+  });
+
+  $('helpBtn').addEventListener('click', () => {
+    toast('Support: ask at the front desk');
+  });
+
+  /* ---------- boot ---------- */
+  if (API) {
+    pollSession().then(paint);
+    setInterval(pollSession, 15_000);
+    setInterval(reportUsage, 15_000);
+  } else {
+    usedMB = 340;
+    paint();
+  }
+</script>
+</body>
+</html>

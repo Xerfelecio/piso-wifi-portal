@@ -1,0 +1,14 @@
+{
+  "name": "piso-wifi-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Voucher-based Wi-Fi captive portal with Node + SQLite (no dependencies)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-api.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

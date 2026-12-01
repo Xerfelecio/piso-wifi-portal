@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Wi-Fi Hotspot</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --card: #111c2e;
+    --card-2: #0e1828;
+    --border: #1e2d45;
+    --text: #e8eef8;
+    --muted: #8fa3bf;
+    --dim: #5c7392;
+    --accent: #3b82f6;
+    --accent-hover: #2f6fd6;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #f87171;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 26px 20px 48px;
+    background: radial-gradient(1100px 480px at 50% -12%, #16304f 0%, var(--bg) 62%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .wrap { max-width: 1180px; margin: 0 auto; }
+
+  /* ---------- header ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+
+  .brand-icon {
+    width: 42px; height: 42px;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    background: rgba(59, 130, 246, .14);
+    color: var(--accent);
+  }
+
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 650; }
+  .brand p  { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ok);
+    background: rgba(52, 211, 153, .10);
+    border: 1px solid rgba(52, 211, 153, .28);
+    border-radius: 999px;
+  }
+
+  .pulse {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, .6);
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    70%  { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  }
+
+  .avatar {
+    width: 36px; height: 36px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    font-size: 13px; font-weight: 650;
+    color: #fff;
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+  }
+
+  /* ---------- buttons ---------- */
+  button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 14px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .05s;
+  }
+
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+
+  .btn-primary { color: #fff; background: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  .btn-ghost { color: var(--text); background: transparent; border-color: var(--border); }
+  .btn-ghost:hover { background: var(--card-2); border-color: #33507a; }
+
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  .btn-danger { color: var(--err); background: rgba(248, 113, 113, .08); border-color: rgba(248, 113, 113, .3); }
+  .btn-danger:hover { background: rgba(248, 113, 113, .14); }
+
+  .btn-ok { color: var(--ok); background: rgba(52, 211, 153, .08); border-color: rgba(52, 211, 153, .3); }
+  .btn-ok:hover { background: rgba(52, 211, 153, .14); }
+
+  /* ---------- cards ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .card-title h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .3px;
+  }
+
+  /* ---------- summary ---------- */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .stat {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    overflow: hidden;
+  }
+
+  .stat .k {
+    font-size: 11px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+
+  .stat .v {
+    margin-top: 8px;
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat .hint { margin-top: 4px; font-size: 11px; color: var(--muted); }
+
+  .stat .glow {
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    opacity: .16;
+    filter: blur(18px);
+  }
+
+  /* ---------- layout ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* ---------- search ---------- */
+  .search {
+    position: relative;
+    flex: 1;
+    max-width: 260px;
+  }
+
+  .search input {
+    width: 100%;
+    padding: 9px 12px 9px 34px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+  }
+
+  .search input::placeholder { color: var(--dim); }
+  .search input:focus { border-color: var(--accent); }
+
+  .search svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--dim);
+  }
+
+  /* ---------- table ---------- */
+  .table-scroll { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+  thead th {
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 12px 10px;
+    border-bottom: 1px solid rgba(30, 45, 69, .55);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: rgba(59, 130, 246, .04); }
+  tbody tr.blocked { opacity: .65; }
+
+  .device { display: flex; align-items: center; gap: 10px; }
+
+  .dev-icon {
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    flex: none;
+    border-radius: 9px;
+    background: #16233a;
+    color: var(--muted);
+  }
+
+  .dev-name { font-weight: 600; }
+  .dev-email { font-size: 11px; color: var(--dim); margin-top: 1px; }
+
+  .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .chip .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  .chip.online  { color: var(--ok);   background: rgba(52, 211, 153, .10); }
+  .chip.online .dot  { background: var(--ok); }
+  .chip.idle    { color: var(--warn); background: rgba(251, 191, 36, .10); }
+  .chip.idle .dot    { background: var(--warn); }
+  .chip.blocked { color: var(--err);  background: rgba(248, 113, 113, .10); }
+  .chip.blocked .dot { background: var(--err); }
+
+  .duration { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+  /* ---------- side column ---------- */
+  .side { display: grid; gap: 16px; }
+
+  .voucher {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+
+  .voucher:last-child { margin-bottom: 0; }
+
+  .voucher .code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .5px;
+  }
+
+  .voucher .meta { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+  .voucher.used { opacity: .55; }
+
+  .voucher .tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    margin-left: 6px;
+    border-radius: 4px;
+    vertical-align: 1px;
+  }
+
+  .tag.free { color: var(--ok); background: rgba(52, 211, 153, .12); }
+  .tag.done { color: var(--dim); background: #16233a; }
+
+  select {
+    font: inherit;
+    font-size: 12px;
+    padding: 7px 8px;
+    color: var(--text);
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  select:focus { border-color: var(--accent); }
+
+  /* ---------- bar chart ---------- */
+  .chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 7px;
+    height: 120px;
+    margin-top: 4px;
+  }
+
+  .chart .col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .chart .bar {
+    width: 100%;
+    border-radius: 5px 5px 2px 2px;
+    background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+    min-height: 4px;
+    transition: height .4s ease;
+  }
+
+  .chart .bar.now { background: linear-gradient(180deg, #22d3ee, #0891b2); }
+
+  .chart .lbl { font-size: 10px; color: var(--dim); }
+
+  /* ---------- activity ---------- */
+  .feed { list-style: none; margin: 0; padding: 0; }
+
+  .feed li {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(30, 45, 69, .55);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .feed li:last-child { border-bottom: 0; }
+
+  .feed .ico {
+    width: 26px; height: 26px;
+    flex: none;
+    display: grid; place-items: center;
+    border-radius: 8px;
+    background: #16233a;
+    font-size: 12px;
+  }
+
+  .feed time { display: block; font-size: 10px; color: var(--dim); margin-top: 2px; }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: #16233a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 50;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+  .toast .dot.err { background: var(--err); }
+
+  .foot {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  .foot a { color: var(--accent); text-decoration: none; }
+
+  /* ---------- admin login gate ---------- */
+  .gate {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(6, 11, 20, .82);
+    backdrop-filter: blur(6px);
+  }
+
+  .gate[hidden] { display: none; }
+
+  .gate-card {
+    width: 100%;
+    max-width: 340px;
+    padding: 26px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+  }
+
+  .gate-card .brand-icon { margin: 0 auto 14px; }
+
+  .gate-card h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    text-align: center;
+  }
+
+  .gate-card p {
+    margin: 0 0 18px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .gate-card input {
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 11px 12px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+  }
+
+  .gate-card input:focus { border-color: var(--accent); }
+
+  .gate-card button { width: 100%; }
+
+  .gate-status {
+    margin: 12px 0 0 !important;
+    min-height: 16px;
+    font-size: 12px !important;
+    color: var(--err) !important;
+  }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .summary { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 520px) {
+    .summary { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat .v { font-size: 21px; }
+    .search { max-width: none; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <line x1="12" y1="20" x2="12.01" y2="20"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Hotspot Admin</h1>
+        <p>Cafe_Guest · 192.168.43.1</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <span class="live"><span class="pulse"></span> Live</span>
+      <button class="btn-ghost" id="exportBtn" type="button">Export CSV</button>
+      <button class="btn-ghost" id="signOutBtn" type="button" hidden>Sign out</button>
+      <div class="avatar" title="Administrator">A</div>
+    </div>
+  </header>
+
+  <!-- summary -->
+  <section class="summary" aria-label="Summary">
+    <div class="stat">
+      <div class="glow" style="background:#34d399"></div>
+      <div class="k">Connected now</div>
+      <div class="v" id="statConnected">4</div>
+      <div class="hint">devices online</div>
+    </div>
+    <div class="stat">
+      <div class="glow" style="background:#3b82f6"></div>
+      <div class="k">Sessions today</div>
+      <div class="v" id="statSessions">37</div>
+      <div class="hint">+8 vs yesterday</div>
+    </div>
+    <div class="stat">
+      <div class="glow" style="background:#fbbf24"></div>
+      <div class="k">Active vouchers</div>
+      <div class="v" id="statVouchers">12</div>
+      <div class="hint">3 expiring soon</div>
+    </div>
+    <div class="stat">
+      <div class="glow" style="background:#f87171"></div>
+      <div class="k">Blocked devices</div>
+      <div class="v" id="statBlocked">1</div>
+      <div class="hint">blocked by MAC</div>
+    </div>
+  </section>
+
+  <!-- live LAN scan -->
+  <section class="card" style="margin-bottom:16px">
+    <div class="card-title" style="flex-wrap:wrap">
+      <div>
+        <h2>Wi-Fi devices on your network</h2>
+        <div id="netMeta" style="font-size:11px;color:var(--dim);margin-top:4px">
+          Scanning the local network… (first scan takes a few seconds)
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-ghost btn-sm" id="netRefresh" type="button">Rescan</button>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table id="netTable">
+        <thead>
+          <tr>
+            <th>Device</th>
+            <th>IP address</th>
+            <th>MAC address</th>
+            <th>Voucher</th>
+            <th style="text-align:right">Action</th>
+          </tr>
+        </thead>
+        <tbody id="netBody">
+          <tr><td colspan="5" style="text-align:center;color:var(--dim);padding:18px">Click Rescan to find devices.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size:11px;color:var(--dim);margin-top:10px;line-height:1.5">
+      To <strong>actually cut a device off</strong>, copy its MAC and add it to the blacklist in your
+      router at <a href="http://192.168.1.1" target="_blank" style="color:var(--accent)">192.168.1.1</a>
+      → Wireless / WLAN → MAC Filter → Deny. Marking it blocked here logs it but cannot
+      disconnect it by itself.
+    </div>
+  </section>
+
+  <!-- main layout -->
+  <div class="layout">
+
+    <!-- devices -->
+    <section class="card">
+      <div class="card-title" style="flex-wrap:wrap">
+        <h2>Connected devices</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex:1;justify-content:flex-end">
+          <div class="search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/>
+            </svg>
+            <input id="search" type="search" placeholder="Search name, email, MAC…">
+          </div>
+          <button class="btn-ghost btn-sm" id="refreshBtn" type="button">Refresh</button>
+          <button class="btn-ghost btn-sm" id="clearSessions" type="button">Clear list</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table id="deviceTable">
+          <thead>
+            <tr>
+              <th>Device / User</th>
+              <th>IP</th>
+              <th>MAC</th>
+              <th>Online</th>
+              <th>Status</th>
+              <th style="text-align:right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="deviceBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- side -->
+    <div class="side">
+
+      <section class="card">
+        <div class="card-title">
+          <h2>Vouchers</h2>
+          <div style="display:flex;gap:6px;align-items:center">
+            <select id="planSel" aria-label="Voucher plan">
+              <option value="30">30m · 256MB</option>
+              <option value="60" selected>1h · 512MB</option>
+              <option value="180">3h · 1GB</option>
+              <option value="480">8h · 2GB</option>
+            </select>
+            <button class="btn-primary btn-sm" id="genVoucher" type="button">Generate</button>
+          </div>
+        </div>
+        <div id="voucherList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>Devices per hour</h2>
+          <span style="font-size:11px;color:var(--dim)">today</span>
+        </div>
+        <div class="chart" id="chart" aria-hidden="true"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><h2>Recent activity</h2></div>
+        <ul class="feed" id="feed"></ul>
+      </section>
+
+    </div>
+  </div>
+
+  <p class="foot">
+    Static demo with sample data · no passwords are collected or stored ·
+    <a href="dashboard-user.html">User view</a> · <a href="voucher.html">Voucher page</a> ·
+    <a href="wifi-login.html">Login page</a>
+  </p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="dot" id="toastDot"></span>
+  <span id="toastText"></span>
+</div>
+
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="gateForm">
+    <div class="brand-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="10" width="16" height="11" rx="2"/>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+      </svg>
+    </div>
+    <h2>Admin sign in</h2>
+    <p>Enter the admin password to manage the hotspot.</p>
+    <input id="gatePass" type="password" placeholder="Admin password"
+           autocomplete="current-password" required>
+    <button class="btn-primary" type="submit">Sign in</button>
+    <p class="gate-status" id="gateStatus" role="alert"></p>
+  </form>
+</div>
+
+<script>
+  /* =========================================================
+     API + demo mode
+     ========================================================= */
+  const $ = (id) => document.getElementById(id);
+  const isHttp = location.protocol.startsWith('http');
+
+  let ADMIN = sessionStorage.getItem('admin_token') || '';
+  let API_MODE = false;
+  let autoTimer = null;
+  let loading = false;
+
+  /* ---------- demo data (used when opened as a local file) ---------- */
+  const demoDevices = [
+    { name: "Rex's iPhone",  email: "rex@gmail.com",     ip: "192.168.43.101", mac: "A4:2B:8C:11:9F:02", sec: 2533, status: "online", icon: "phone" },
+    { name: "Maria Android", email: "maria@gmail.com",   ip: "192.168.43.102", mac: "78:1F:9A:BB:31:E4", sec: 4544, status: "online", icon: "phone" },
+    { name: "Guest-Laptop",  email: "guest@example.com", ip: "192.168.43.103", mac: "10:22:33:44:55:66", sec: 422,  status: "online", icon: "laptop" },
+    { name: "Old Tablet",    email: "ana@gmail.com",     ip: "192.168.43.104", mac: "C8:5B:76:0A:12:8D", sec: 9070, status: "idle",   icon: "tablet" },
+    { name: "Unknown phone", email: "junk@example.com",  ip: "192.168.43.105", mac: "D1:E2:F3:44:55:66", sec: 0,    status: "blocked",icon: "phone" }
+  ];
+
+  const demoVouchers = [
+    { code: 'WIFI-4F2A-9C1B', minutes: 60,  capMB: 512,  used: false },
+    { code: 'WIFI-7B8D-2E5A', minutes: 180, capMB: 1024, used: false },
+    { code: 'WIFI-1C3F-8A6D', minutes: 30,  capMB: 256,  used: true  }
+  ];
+
+  const demoActivity = [
+    { icon: '✅', text: '<strong>Maria Android</strong> connected', time: '2 min ago' },
+    { icon: '🎟️', text: 'Voucher <strong>WIFI-7B8D-2E5A</strong> created', time: '9 min ago' },
+    { icon: '⛔', text: '<strong>Unknown phone</strong> blocked by MAC', time: '14 min ago' },
+    { icon: '🔌', text: '<strong>Guest-Laptop</strong> disconnected', time: '31 min ago' }
+  ];
+
+  const demoHourly = [2, 1, 0, 3, 5, 8, 12, 9, 6, 10, 14, 11];
+
+  let devices   = demoDevices.map(d => ({ ...d }));
+  let vouchers  = demoVouchers.map(v => ({ ...v }));
+  let activity  = demoActivity.slice();
+  let chartValues = demoHourly.slice();
+  let chartLabels = null;
+
+  /* ---------- plans ---------- */
+  const PLANS = {
+    '30':  { minutes: 30,  capMB: 256  },
+    '60':  { minutes: 60,  capMB: 512  },
+    '180': { minutes: 180, capMB: 1024 },
+    '480': { minutes: 480, capMB: 2048 }
+  };
+
+  const ICONS = {
+    phone:  '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/>',
+    laptop: '<rect x="3" y="5" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/>',
+    tablet: '<rect x="4.5" y="3" width="15" height="18" rx="2.5"/><line x1="10.5" y1="18" x2="13.5" y2="18"/>'
+  };
+
+  const LABEL = { online: 'Online', idle: 'Offline', blocked: 'Blocked' };
+
+  const EVENT_ICON = {
+    activate: '✅', voucher: '🎟️', device: '⛔', expire: '⏳',
+    disconnect: '🔌', security: '🔐', system: '⚙️'
+  };
+
+  /* ---------- helpers ---------- */
+  function planLabel(minutes, capMB) {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    const time = h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
+    const data = capMB >= 1024 ? `${+(capMB / 1024).toFixed(1)} GB` : `${capMB} MB`;
+    return `${time} · ${data}`;
+  }
+
+  function formatDuration(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function timeAgo(ms) {
+    const s = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (s < 60) return s + 's ago';
+    if (s < 3600) return Math.floor(s / 60) + ' min ago';
+    if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+    return Math.floor(s / 86400) + ' d ago';
+  }
+
+  function toast(message, isError) {
+    $('toastText').textContent = message;
+    $('toastDot').className = 'dot' + (isError ? ' err' : '');
+    $('toast').classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => $('toast').classList.remove('show'), 2800);
+  }
+
+  /* ---------- rendering ---------- */
+  function renderTable(filter = '') {
+    const q = filter.trim().toLowerCase();
+    const body = $('deviceBody');
+
+    const rows = devices.filter(d =>
+      !q || (d.name + ' ' + d.email + ' ' + d.mac + ' ' + d.ip).toLowerCase().includes(q));
+
+    body.innerHTML = rows.map((d) => {
+      const idx = devices.indexOf(d);
+      return `
+        <tr class="${d.status === 'blocked' ? 'blocked' : ''}" data-idx="${idx}">
+          <td>
+            <div class="device">
+              <span class="dev-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[d.icon] || ICONS.phone}</svg>
+              </span>
+              <div>
+                <div class="dev-name">${escapeHtml(d.name)}</div>
+                <div class="dev-email">${escapeHtml(d.email)}</div>
+              </div>
+            </div>
+          </td>
+          <td class="mono">${escapeHtml(d.ip)}</td>
+          <td class="mono">${escapeHtml(d.mac)}</td>
+          <td class="duration" data-dur="${idx}">${formatDuration(d.sec)}</td>
+          <td><span class="chip ${d.status}"><span class="dot"></span>${LABEL[d.status]}</span></td>
+          <td style="text-align:right">
+            <div style="display:flex;gap:6px;justify-content:flex-end">
+              <button class="btn-sm ${d.status === 'blocked' ? 'btn-ok' : 'btn-danger'}"
+                      data-action="${d.status === 'blocked' ? 'unblock' : 'block'}"
+                      data-idx="${idx}" type="button">
+                ${d.status === 'blocked' ? 'Unblock' : 'Block'}
+              </button>
+              <button class="btn-ghost btn-sm" data-delete="${idx}" type="button" title="Remove from list">✕</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+
+    if (!rows.length) {
+      body.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--dim)">
+        ${devices.length ? `No devices match “${escapeHtml(filter)}”.` : 'No sessions yet. Activate a voucher to see devices here.'}
+      </td></tr>`;
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  function renderVouchers() {
+    $('voucherList').innerHTML = vouchers.slice(0, 5).map(v => `
+      <div class="voucher ${v.used ? 'used' : ''}">
+        <div>
+          <div class="code">${escapeHtml(v.code)}
+            <span class="tag ${v.used ? 'done' : 'free'}">${v.used ? 'USED' : 'ACTIVE'}</span>
+          </div>
+          <div class="meta">${planLabel(v.minutes, v.capMB)}</div>
+        </div>
+        <button class="btn-ghost btn-sm" data-copy="${escapeHtml(v.code)}" type="button"
+                ${v.used ? 'disabled' : ''}>Copy</button>
+      </div>`).join('') || `<p style="font-size:12px;color:var(--dim);margin:0">No vouchers yet.</p>`;
+  }
+
+  function renderChart() {
+    const max = Math.max(1, ...chartValues);
+    $('chart').innerHTML = chartValues.map((v, i) => {
+      const h = Math.max(4, (v / max) * 100);
+      const now = i === chartValues.length - 1;
+      const label = chartLabels ? chartLabels[i] : (now ? 'now' : String(8 + i).padStart(2, '0'));
+      return `<div class="col">
+        <div class="bar ${now ? 'now' : ''}" style="height:${h}%" title="${v} device(s)"></div>
+        <span class="lbl">${label}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function renderFeed() {
+    $('feed').innerHTML = activity.slice(0, 5).map(a => `
+      <li>
+        <span class="ico">${a.icon}</span>
+        <div>${a.text}<time>${a.time}</time></div>
+      </li>`).join('') || `<li style="color:var(--dim)">No activity yet.</li>`;
+  }
+
+  function updateCounts() {
+    $('statConnected').textContent = devices.filter(d => d.status === 'online').length;
+    $('statBlocked').textContent = devices.filter(d => d.status === 'blocked').length;
+  }
+
+  function renderAll(filter = '') {
+    renderTable(filter);
+    renderVouchers();
+    renderChart();
+    renderFeed();
+    updateCounts();
+  }
+
+  /* ---------- API ---------- */
+  async function api(path, options = {}) {
+    const res = await fetch(path, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + ADMIN,
+        ...(options.headers || {})
+      }
+    });
+
+    let data = {};
+    try { data = await res.json(); } catch { /* empty body */ }
+
+    if (res.status === 401) {
+      stopAuto();
+      showGate('Session expired. Sign in again.');
+      throw new Error('Admin login required');
+    }
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+
+  function mapSession(s) {
+    return {
+      name: s.deviceName || s.device || 'Unknown device',
+      email: s.email || s.code,
+      ip: s.ip || '—',
+      mac: s.mac || '—',
+      sec: Math.max(0, Math.floor((Date.now() - s.startedAt) / 1000)),
+      status: s.blocked ? 'blocked' : (s.active ? 'online' : 'idle'),
+      icon: /laptop|pc|windows|macintosh/i.test(s.device || '') ? 'laptop' : 'phone',
+      id: s.id
+    };
+  }
+
+  function computeHourly(sessions) {
+    const now = new Date();
+    const values = [];
+    const labels = [];
+    for (let i = 11; i >= 0; i--) {
+      const from = new Date(now.getTime() - i * 3600_000);
+      from.setMinutes(0, 0, 0);
+      const to = from.getTime() + 3600_000;
+      values.push(sessions.filter(s => s.startedAt >= from.getTime() && s.startedAt < to).length);
+      labels.push(String(from.getHours()).padStart(2, '0'));
+    }
+    return { values, labels };
+  }
+
+  async function loadAll() {
+    if (!API_MODE || loading) return;
+    loading = true;
+    try {
+      const [summary, sessionData, voucherData, eventData] = await Promise.all([
+        api('/api/admin/summary'),
+        api('/api/admin/sessions?limit=100'),
+        api('/api/admin/vouchers?limit=50'),
+        api('/api/admin/events?limit=10')
+      ]);
+
+      devices = sessionData.sessions.map(mapSession);
+      vouchers = voucherData.vouchers.map(v => ({
+        code: v.code, minutes: v.minutes, capMB: v.capMB, used: v.used
+      }));
+
+      activity = eventData.events.map(e => ({
+        icon: EVENT_ICON[e.type] || '•',
+        text: escapeHtml(e.message),
+        time: timeAgo(e.createdAt)
+      }));
+
+      const chart = computeHourly(sessionData.sessions);
+      chartValues = chart.values;
+      chartLabels = chart.labels;
+
+      $('statConnected').textContent = summary.connected;
+      $('statSessions').textContent = summary.sessionsToday;
+      $('statVouchers').textContent = summary.activeVouchers;
+      $('statBlocked').textContent = summary.blockedDevices;
+
+      renderAll($('search').value);
+    } catch (err) {
+      if (err.message !== 'Admin login required') toast(err.message, true);
+    } finally {
+      loading = false;
+    }
+  }
+
+  function startAuto() {
+    clearInterval(autoTimer);
+    autoTimer = setInterval(loadAll, 12_000);
+  }
+
+  function stopAuto() {
+    clearInterval(autoTimer);
+    autoTimer = null;
+  }
+
+  /* ---------- login gate ---------- */
+  function showGate(message = '') {
+    API_MODE = false;
+    $('gate').hidden = false;
+    $('signOutBtn').hidden = true;
+    $('gateStatus').textContent = message;
+    $('gatePass').value = '';
+    setTimeout(() => $('gatePass').focus(), 50);
+  }
+
+  async function startApi() {
+    API_MODE = true;
+    $('gate').hidden = true;
+    $('signOutBtn').hidden = false;
+    await loadAll();
+    startAuto();
+    scanNet(false).catch(() => {});
+  }
+
+  $('gateForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const password = $('gatePass').value;
+    if (!password) return;
+
+    $('gateStatus').textContent = '';
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Login failed');
+
+      ADMIN = data.token;
+      sessionStorage.setItem('admin_token', ADMIN);
+      await startApi();
+      toast('Signed in as admin');
+    } catch (err) {
+      $('gateStatus').textContent = err.message;
+    }
+  });
+
+  $('signOutBtn').addEventListener('click', () => {
+    sessionStorage.removeItem('admin_token');
+    ADMIN = '';
+    stopAuto();
+    showGate('Signed out.');
+  });
+
+  /* ---------- actions ---------- */
+  $('deviceBody').addEventListener('click', async (e) => {
+    const delBtn = e.target.closest('[data-delete]');
+    if (delBtn) {
+      const d = devices[Number(delBtn.dataset.delete)];
+      if (!d) return;
+      if (!confirm(`Remove "${d.name}" from the list?\n\nThis deletes the session record.`)) return;
+
+      delBtn.disabled = true;
+      if (API_MODE) {
+        try {
+          await api('/api/admin/sessions/' + d.id, { method: 'DELETE' });
+          toast('Device removed');
+          await loadAll();
+        } catch (err) {
+          toast(err.message, true);
+          delBtn.disabled = false;
+        }
+      } else {
+        devices.splice(devices.indexOf(d), 1);
+        renderTable($('search').value);
+        updateCounts();
+        toast('Device removed');
+      }
+      return;
+    }
+
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+
+    const d = devices[Number(btn.dataset.idx)];
+    if (!d) return;
+
+    const blocking = btn.dataset.action === 'block';
+
+    if (API_MODE) {
+      if (d.mac === '—') return toast('No MAC address for this session', true);
+      btn.disabled = true;
+      try {
+        await api('/api/admin/devices/block', {
+          method: 'POST',
+          body: JSON.stringify({ mac: d.mac, blocked: blocking, name: d.name })
+        });
+        toast(`${d.name} ${blocking ? 'blocked' : 'unblocked'}`, blocking);
+        await loadAll();
+      } catch (err) {
+        toast(err.message, true);
+        btn.disabled = false;
+      }
+      return;
+    }
+
+    d.status = blocking ? 'blocked' : 'online';
+    activity.unshift({
+      icon: blocking ? '⛔' : '✅',
+      text: `<strong>${escapeHtml(d.name)}</strong> ${blocking ? 'blocked by MAC' : 'unblocked'}`,
+      time: 'Just now'
+    });
+    toast(`${d.name} ${blocking ? 'blocked' : 'unblocked'}`, blocking);
+    renderTable($('search').value);
+    renderFeed();
+    updateCounts();
+  });
+
+  $('voucherList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-copy]');
+    if (!btn) return;
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy);
+      toast('Voucher copied');
+    } catch {
+      toast('Copy failed — select the code manually', true);
+    }
+  });
+
+  $('genVoucher').addEventListener('click', async () => {
+    const plan = PLANS[$('planSel').value] || PLANS['60'];
+    const btn = $('genVoucher');
+    btn.disabled = true;
+
+    try {
+      if (API_MODE) {
+        const data = await api('/api/admin/vouchers', {
+          method: 'POST',
+          body: JSON.stringify({ ...plan, count: 1 })
+        });
+        const v = data.vouchers[0];
+        toast(`Voucher ${v.code} · ${v.plan}`);
+        await loadAll();
+      } else {
+        const chunk = () => Math.random().toString(36).slice(2, 6).toUpperCase();
+        const code = `WIFI-${chunk()}-${chunk()}`;
+        vouchers.unshift({ code, minutes: plan.minutes, capMB: plan.capMB, used: false });
+        saveDemoVouchers();
+        activity.unshift({ icon: '🎟️', text: `Voucher <strong>${code}</strong> created`, time: 'Just now' });
+        renderVouchers();
+        renderFeed();
+        toast(`Voucher ${code} · ${planLabel(plan.minutes, plan.capMB)}`);
+      }
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('search').addEventListener('input', (e) => renderTable(e.target.value));
+
+  $('refreshBtn').addEventListener('click', async () => {
+    if (API_MODE) await loadAll();
+    else renderAll($('search').value);
+    toast('Device list refreshed');
+  });
+
+  $('clearSessions').addEventListener('click', async () => {
+    if (!devices.length) return toast('The list is already empty');
+
+    if (!confirm('Delete ALL device sessions?\n\nVouchers are kept, but the session history and CSV data will be gone.')) return;
+
+    if (API_MODE) {
+      try {
+        const res = await api('/api/admin/sessions/clear', {
+          method: 'POST',
+          body: JSON.stringify({})
+        });
+        toast(`${res.deleted} session(s) deleted`);
+        await loadAll();
+      } catch (err) {
+        toast(err.message, true);
+      }
+      return;
+    }
+
+    devices = [];
+    renderTable();
+    updateCounts();
+    toast('List cleared');
+  });
+
+  /* ---------- LAN scan ---------- */
+  let netDevices = [];
+
+  function netIcon(d) {
+    if (d.isGateway) return '🌐';
+    if (d.isThisPc) return '💻';
+    return '📱';
+  }
+
+  function renderNet() {
+    const body = $('netBody');
+    if (!netDevices.length) {
+      body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--dim);padding:18px">No devices found. Make sure the PC is connected to the Wi-Fi.</td></tr>';
+      return;
+    }
+    body.innerHTML = netDevices.map((d) => {
+      const label = d.isGateway ? 'Router / gateway'
+        : d.isThisPc ? 'This PC (portal)'
+        : d.device || d.vendor || 'Unknown device';
+      const sub = d.isGateway ? 'Gateway'
+        : d.isThisPc ? 'Portal server'
+        : (d.vendor || 'device');
+      const voucher = d.voucher
+        ? `<span class="chip online"><span class="dot"></span>${escapeHtml(d.voucher)}</span>`
+        : '<span style="color:var(--dim)">—</span>';
+      return `<tr>
+        <td>
+          <div class="device">
+            <div class="dev-icon">${netIcon(d)}</div>
+            <div>
+              <div class="dev-name">${escapeHtml(label)}</div>
+              <div class="dev-email">${escapeHtml(sub)}</div>
+            </div>
+          </div>
+        </td>
+        <td class="mono">${escapeHtml(d.ip)}</td>
+        <td class="mono">${escapeHtml(d.mac)}</td>
+        <td>${voucher}</td>
+        <td style="text-align:right">
+          <button class="btn-ghost btn-sm" data-copy="${escapeHtml(d.mac)}" type="button">Copy MAC</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function scanNet(fresh) {
+    if (!API_MODE) return;
+    const btn = $('netRefresh');
+    btn.disabled = true;
+    $('netMeta').textContent = 'Scanning the network… (this can take a few seconds)';
+    try {
+      const data = await api('/api/admin/network' + (fresh ? '?fresh=1' : ''));
+      if (data.error) throw new Error(data.error);
+      netDevices = data.devices;
+      $('netMeta').textContent =
+        `${data.devices.length} device(s) on ${data.subnet} · gateway ${data.gateway} · scanned ${new Date(data.scannedAt).toLocaleTimeString()}`;
+      renderNet();
+      toast(`${data.devices.length} device(s) found`);
+    } catch (err) {
+      $('netMeta').textContent = err.message;
+      toast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  $('netRefresh').addEventListener('click', () => scanNet(true));
+
+  $('netBody').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-copy]');
+    if (!btn) return;
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy);
+      toast('MAC copied — paste it in the router MAC filter');
+    } catch {
+      toast('Copy failed — select the MAC manually', true);
+    }
+  });
+
+  $('exportBtn').addEventListener('click', async () => {
+    if (API_MODE) {
+      try {
+        const res = await fetch('/api/admin/export.csv', {
+          headers: { Authorization: 'Bearer ' + ADMIN }
+        });
+        if (res.status === 401) return showGate('Session expired. Sign in again.');
+        if (!res.ok) throw new Error('Export failed');
+        const blob = await res.blob();
+        downloadBlob(blob, 'wifi-sessions.csv');
+        toast('CSV exported');
+      } catch (err) {
+        toast(err.message, true);
+      }
+      return;
+    }
+
+    const header = ['Device', 'Email', 'IP', 'MAC', 'Online (s)', 'Status'];
+    const rows = devices.map(d => [d.name, d.email, d.ip, d.mac, d.sec, d.status]);
+    const csv = [header, ...rows]
+      .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      .join('\r\n');
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'wifi-sessions.csv');
+    toast('CSV exported');
+  });
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /* ---------- demo-only voucher persistence ---------- */
+  const VKEY = 'wifi_vouchers';
+
+  function saveDemoVouchers() {
+    if (API_MODE) return;
+    try { localStorage.setItem(VKEY, JSON.stringify(vouchers)); } catch { /* ignore */ }
+  }
+
+  /* ---------- live durations ---------- */
+  setInterval(() => {
+    devices.forEach(d => { if (d.status !== 'blocked') d.sec += 1; });
+    document.querySelectorAll('[data-dur]').forEach(td => {
+      const d = devices[Number(td.dataset.dur)];
+      if (d) td.textContent = formatDuration(d.sec);
+    });
+  }, 1000);
+
+  /* ---------- boot ---------- */
+  if (isHttp) {
+    if (ADMIN) startApi().catch((err) => {
+      if (err.message !== 'Admin login required') toast(err.message, true);
+      showGate(err.message);
+    });
+    else showGate();
+  } else {
+    renderAll();
+  }
+</script>
+</body>
+</html>

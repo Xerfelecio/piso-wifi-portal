@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect to Wi-Fi</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --card: #111c2e;
+    --card-border: #1e2d45;
+    --text: #e8eef8;
+    --muted: #8fa3bf;
+    --accent: #3b82f6;
+    --accent-hover: #2f6fd6;
+    --ok: #34d399;
+    --err: #f87171;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(1200px 600px at 50% -10%, #16304f 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  }
+
+  .wifi-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(59, 130, 246, .12);
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 650;
+    text-align: center;
+  }
+
+  .network {
+    margin: 0 0 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .network strong { color: var(--text); font-weight: 600; }
+
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 550;
+    color: var(--muted);
+  }
+
+  .field { margin-bottom: 18px; }
+
+  input[type="email"],
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 15px;
+    color: var(--text);
+    background: #0c1626;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+
+  input::placeholder { color: #5c7392; }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .2);
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0;
+    font-size: 12px;
+    color: #5c7392;
+  }
+
+  .divider::before,
+  .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--card-border);
+  }
+
+  .gsi-wrap {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+    margin-bottom: 6px;
+  }
+
+  button.submit,
+  button.google-demo {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .15s, transform .05s;
+  }
+
+  button.submit {
+    color: #fff;
+    background: var(--accent);
+    border: 0;
+  }
+
+  button.submit:hover { background: var(--accent-hover); }
+  button.submit:active { transform: scale(.99); }
+  button.submit:disabled { opacity: .6; cursor: not-allowed; }
+
+  button.google-demo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #1f1f1f;
+    background: #fff;
+    border: 1px solid #dadce0;
+  }
+
+  button.google-demo:hover { background: #f5f6f7; }
+
+  .status {
+    margin: 16px 0 0;
+    min-height: 18px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+    vertical-align: -2px;
+    border: 2px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .foot {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #5c7392;
+  }
+</style>
+</head>
+<body>
+
+<form class="card" id="wifiForm" novalidate>
+  <div class="wifi-icon" aria-hidden="true">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+      <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+      <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+      <line x1="12" y1="20" x2="12.01" y2="20"/>
+    </svg>
+  </div>
+
+  <h1>Connect to Wi-Fi</h1>
+  <p class="network">Network: <strong id="ssid">Cafe_Guest</strong></p>
+
+  <div class="gsi-wrap" id="gsiWrap">
+    <button type="button" class="google-demo" id="googleBtn">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.1 17.6 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.6-10.1 6.6-17.5z"/>
+        <path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/>
+        <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.5-5.8l-7.6-5.9c-2 1.4-4.7 2.4-7.9 2.4-6.4 0-11.7-3.6-13.6-8.6l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/>
+      </svg>
+      Continue with Google
+    </button>
+  </div>
+
+  <div class="divider">or use your email</div>
+
+  <div class="field">
+    <label for="email">Gmail / email address</label>
+    <input id="email" name="email" type="email" placeholder="you@gmail.com"
+           autocomplete="email" autocapitalize="none" spellcheck="false">
+  </div>
+
+  <button type="submit" class="submit" id="submitBtn">Connect</button>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <p class="foot">
+    We only receive your name and email. Your password is entered on Google's
+    page, never on this network — we never see or store it.<br>
+    Have a voucher code? <a href="voucher.html">Enter it here</a>.
+  </p>
+</form>
+
+<script>
+  // 1) Create a project at https://console.cloud.google.com/apis/credentials
+  // 2) Add this page's origin (e.g. http://192.168.1.1 or http://portal.local)
+  //    under "Authorized JavaScript origins".
+  // 3) Paste the Client ID here.
+  const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+
+  const form     = document.getElementById('wifiForm');
+  const emailIn  = document.getElementById('email');
+  const submit   = document.getElementById('submitBtn');
+  const statusEl = document.getElementById('status');
+  const googleBtn= document.getElementById('googleBtn');
+  const gsiWrap  = document.getElementById('gsiWrap');
+  const ssid     = document.getElementById('ssid').textContent;
+
+  function setStatus(message, type) {
+    statusEl.className = 'status' + (type ? ' ' + type : '');
+    statusEl.textContent = message;
+  }
+
+  // Decode the ID token payload (client-side preview only).
+  function decodeJwt(token) {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(decodeURIComponent(
+      atob(part).split('').map(c =>
+        '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+      ).join('')
+    ));
+  }
+
+  async function grantAccess(profile) {
+    setStatus('Connecting…', 'ok');
+    statusEl.insertAdjacentHTML('afterbegin', '<span class="spinner"></span>');
+
+    try {
+      // Send the ID token to YOUR server. NEVER trust the decoded payload alone —
+      // verify the token signature server-side:
+      // const res = await fetch('/api/wifi/login', {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify({ credential: profile.credential })
+      // });
+      // if (!res.ok) throw new Error('Google sign-in failed');
+      await new Promise(r => setTimeout(r, 1200)); // demo delay
+
+      const who = profile.name ? profile.name : profile.email;
+      setStatus('Connected as ' + who + ' ✓', 'ok');
+
+      // Remember the signed-in identity for the dashboard (email only).
+      if (profile.email) {
+        localStorage.setItem('wifi_user', profile.email);
+        localStorage.setItem('wifi_ssid', ssid);
+      }
+
+      // Go to the user dashboard once connected.
+      setTimeout(() => { window.location.href = 'dashboard-user.html'; }, 700);
+    } catch (err) {
+      setStatus(err.message || 'Connection failed. Please try again.', 'err');
+    }
+  }
+
+  // Real Google Identity Services button
+  function initGoogle() {
+    if (!window.google?.accounts?.id) return false;
+
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: (response) => {
+        try {
+          grantAccess(decodeJwt(response.credential));
+        } catch {
+          setStatus('Could not read Google account. Try again.', 'err');
+        }
+      }
+    });
+
+    gsiWrap.innerHTML = '';
+    google.accounts.id.renderButton(gsiWrap, {
+      theme: 'filled_white',
+      size: 'large',
+      shape: 'rectangular',
+      text: 'continue_with',
+      width: 330
+    });
+    return true;
+  }
+
+  // Load the Google script; if no Client ID is set, keep the demo button.
+  if (GOOGLE_CLIENT_ID !== 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com') {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.defer = true;
+    s.onload = () => { if (!initGoogle()) googleBtn.hidden = false; };
+    s.onerror = () => { googleBtn.hidden = false; };
+    document.head.appendChild(s);
+  }
+
+  // Demo fallback (no Client ID yet): simulate a returned Google identity.
+  googleBtn.addEventListener('click', () => {
+    const entered = emailIn.value.trim();
+    if (entered && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entered)) {
+      setStatus('Enter a valid email address.', 'err');
+      emailIn.focus();
+      return;
+    }
+    grantAccess({
+      name: 'Guest',
+      email: entered || 'guest@example.com',
+      sub: 'demo-user'
+    });
+  });
+
+  // Manual email path: no password, just identify the guest.
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    setStatus('');
+
+    const email = emailIn.value.trim();
+    if (!email) {
+      setStatus('Enter your Gmail / email address first.', 'err');
+      emailIn.focus();
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setStatus('Enter a valid email address.', 'err');
+      emailIn.focus();
+      return;
+    }
+
+    submit.disabled = true;
+    grantAccess({ name: '', email })
+      .finally(() => { submit.disabled = false; });
+  });
+</script>
+
+</body>
+</html>

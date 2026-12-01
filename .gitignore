@@ -1,0 +1,24 @@
+# ------------------------------------------------------------------
+# This repo lives in the user's home folder, so ignore everything
+# except the actual project files.
+# ------------------------------------------------------------------
+/*
+
+!/.gitignore
+!/README.md
+!/wifi-login.html
+!/voucher.html
+!/dashboard-user.html
+!/dashboard-admin.html
+!/server/
+
+# Never commit the live database (sessions, admin tokens, vouchers)
+# or its SQLite side files.
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
+
+# Local secrets / dependencies
+.env
+server/node_modules/

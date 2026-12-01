@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enter your code — Piso Wi-Fi</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --card: #111c2e;
+    --card-2: #0e1828;
+    --border: #1e2d45;
+    --text: #e8eef8;
+    --muted: #8fa3bf;
+    --dim: #5c7392;
+    --accent: #3b82f6;
+    --accent-hover: #2f6fd6;
+    --ok: #34d399;
+    --err: #f87171;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(1200px 600px at 50% -10%, #16304f 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  }
+
+  .coin-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(251, 191, 36, .12);
+    color: #fbbf24;
+  }
+
+  h1 { margin: 0 0 4px; font-size: 20px; font-weight: 650; text-align: center; }
+
+  .network {
+    margin: 0 0 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .network strong { color: var(--text); font-weight: 600; }
+
+  label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 550; color: var(--muted); }
+
+  .field { margin-bottom: 18px; }
+
+  input {
+    width: 100%;
+    padding: 14px 14px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-align: center;
+    text-transform: uppercase;
+    font-family: ui-monospace, Consolas, monospace;
+    color: var(--text);
+    background: #0c1626;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+
+  input::placeholder { color: #5c7392; font-weight: 500; letter-spacing: 1px; }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .2);
+  }
+
+  button {
+    width: 100%;
+    padding: 13px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .15s, transform .05s;
+  }
+
+  button:hover { background: var(--accent-hover); }
+  button:active { transform: scale(.99); }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+
+  .status {
+    margin: 16px 0 0;
+    min-height: 18px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    margin-right: 6px;
+    vertical-align: -2px;
+    border: 2px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .help {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--dim);
+    text-align: center;
+  }
+
+  .help a { color: var(--accent); text-decoration: none; }
+  .help a:hover { text-decoration: underline; }
+
+  .prices {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 18px 0;
+  }
+
+  .price {
+    padding: 10px 6px;
+    text-align: center;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .price .amt { font-size: 15px; font-weight: 700; }
+  .price .dur { font-size: 10px; color: var(--dim); margin-top: 2px; }
+  .price .coin { font-size: 11px; color: #fbbf24; margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<form class="card" id="voucherForm" novalidate>
+  <div class="coin-icon" aria-hidden="true">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v10M9.5 9.5h3.8a1.8 1.8 0 0 1 0 3.6H9.5h4a1.8 1.8 0 0 1 0 3.6H9.5"/>
+    </svg>
+  </div>
+
+  <h1>Enter your code</h1>
+  <p class="network">Network: <strong id="ssid">PisoWiFi_Guest</strong></p>
+
+  <div class="prices" aria-label="Rates">
+    <div class="price"><div class="amt">₱5</div><div class="dur">1 hour</div><div class="coin">1 coin</div></div>
+    <div class="price"><div class="amt">₱10</div><div class="dur">3 hours</div><div class="coin">2 coins</div></div>
+    <div class="price"><div class="amt">₱20</div><div class="dur">8 hours</div><div class="coin">4 coins</div></div>
+  </div>
+
+  <div class="field">
+    <label for="code">Voucher code</label>
+    <input id="code" name="code" type="text" placeholder="WIFI-XXXX-XXXX"
+           autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+  </div>
+
+  <button type="submit" id="submitBtn">Activate &amp; Connect</button>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <p class="help">
+    Get a code from the counter or coin slot.<br>
+    One code = one device. <a href="wifi-login.html">Use Google sign-in instead</a>
+  </p>
+</form>
+
+<script>
+  const form     = document.getElementById('voucherForm');
+  const input    = document.getElementById('code');
+  const submit   = document.getElementById('submitBtn');
+  const statusEl = document.getElementById('status');
+  const ssid     = document.getElementById('ssid').textContent;
+  const isHttp   = location.protocol.startsWith('http');
+
+  function setStatus(msg, type) {
+    statusEl.className = 'status' + (type ? ' ' + type : '');
+    statusEl.textContent = msg;
+  }
+
+  function planLabel(minutes, capMB) {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    const time = h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
+    const data = capMB >= 1024 ? `${+(capMB / 1024).toFixed(1)} GB` : `${capMB} MB`;
+    return `${time} · ${data}`;
+  }
+
+  function storeSession(session) {
+    localStorage.setItem('wifi_token', session.token);
+    localStorage.setItem('wifi_user', 'Guest · ' + session.code);
+    localStorage.setItem('wifi_ssid', ssid);
+    localStorage.setItem('wifi_minutes', String(session.plan.minutes));
+    localStorage.setItem('wifi_cap_mb', String(session.plan.capMB));
+    localStorage.setItem('wifi_plan', session.plan.label);
+    localStorage.setItem('wifi_started', String(session.startedAt));
+  }
+
+  /* ---------- demo store (used only for file:// preview) ---------- */
+  const KEY = 'wifi_vouchers';
+
+  function seed() {
+    return [
+      { code: 'WIFI-4F2A-9C1B', minutes: 60,  capMB: 512,  used: false },
+      { code: 'WIFI-7B8D-2E5A', minutes: 180, capMB: 1024, used: false },
+      { code: 'WIFI-1C3F-8A6D', minutes: 30,  capMB: 256,  used: true  }
+    ];
+  }
+
+  function loadDemo() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) { const s = seed(); localStorage.setItem(KEY, JSON.stringify(s)); return s; }
+      return JSON.parse(raw);
+    } catch { return seed(); }
+  }
+
+  function saveDemo(list) {
+    localStorage.setItem(KEY, JSON.stringify(list));
+  }
+
+  function normalize(v) {
+    return v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  }
+
+  async function activateDemo(entered) {
+    await new Promise(r => setTimeout(r, 900));
+
+    const list = loadDemo();
+    const found = list.find(v => normalize(v.code) === entered);
+
+    if (!found) throw new Error('Code not found. Check the spelling or ask the counter.');
+    if (found.used) throw new Error('This code is already used. One code = one device.');
+
+    found.used = true;
+    found.usedAt = Date.now();
+    saveDemo(list);
+
+    const now = Date.now();
+    return {
+      token: 'demo-' + Math.random().toString(36).slice(2),
+      code: found.code,
+      startedAt: now,
+      expiresAt: now + found.minutes * 60_000,
+      plan: {
+        minutes: found.minutes,
+        capMB: found.capMB,
+        label: planLabel(found.minutes, found.capMB)
+      }
+    };
+  }
+
+  async function activateServer(code) {
+    let res;
+    try {
+      res = await fetch('/api/voucher/activate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, device: navigator.userAgent })
+      });
+    } catch {
+      throw new Error('Cannot reach the server. Make sure it is running.');
+    }
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Activation failed. Try again.');
+    return { ...data.session, loginUrl: data.loginUrl || null };
+  }
+
+  /* auto-format as WIFI-XXXX-XXXX while typing */
+  input.addEventListener('input', () => {
+    const raw = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+    const parts = [];
+    if (raw.length) parts.push(raw.slice(0, 4));
+    if (raw.length > 4) parts.push(raw.slice(4, 8));
+    if (raw.length > 8) parts.push(raw.slice(8, 12));
+    input.value = parts.join('-');
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    setStatus('');
+
+    const entered = normalize(input.value);
+    if (entered.length < 6) {
+      setStatus('Enter the full code from your voucher.', 'err');
+      input.focus();
+      return;
+    }
+
+    submit.disabled = true;
+    setStatus('Checking code…', 'ok');
+    statusEl.insertAdjacentHTML('afterbegin', '<span class="spinner"></span>');
+
+    try {
+      const session = isHttp ? await activateServer(input.value.trim()) : await activateDemo(entered);
+
+      storeSession(session);
+
+      if (session.loginUrl) {
+        setStatus('Code accepted — connecting to the network…', 'ok');
+        // Hand the browser to the MikroTik hotspot so the router logs the
+        // device in and enforces the time/data limit.
+        setTimeout(() => { window.location.href = session.loginUrl; }, 800);
+      } else {
+        setStatus('Code accepted — ' + session.plan.label + ' ✓', 'ok');
+        setTimeout(() => { window.location.href = 'dashboard-user.html'; }, 700);
+      }
+    } catch (err) {
+      setStatus(err.message, 'err');
+      submit.disabled = false;
+      input.focus();
+    }
+  });
+
+  input.focus();
+</script>
+</body>
+</html>
