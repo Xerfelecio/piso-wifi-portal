@@ -31,6 +31,8 @@ cd server
 node server.js
 ```
 
+On **Windows** you can also just double-click **`start-server.bat`**.
+
 Then open <http://localhost:8000>.
 
 | Page | URL |
